@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SaaS Debug Tool</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🛠️ Debug Tool</h1>
+      <p class="subtitle">Ferramenta de diagnóstico</p>
+    </header>
+
+    <div class="actions">
+      <div class="section">
+        <div class="section-title">Captura de tela</div>
+        <div class="button-row">
+          <button id="captureVisibleBtn" class="btn btn-primary">
+            📸 Print visivel
+          </button>
+          <button id="captureFullBtn" class="btn btn-secondary">
+            Print pagina inteira
+          </button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Dados de debug</div>
+        <button id="extractDataBtn" class="btn btn-secondary">
+          📊 Extrair Dados de Debug
+        </button>
+        <div id="postExtractActions" class="button-row" style="display: none;">
+          <button id="sendToAscBtn" class="btn btn-primary">
+            Enviar para Debug Tool
+          </button>
+          <button id="saveLocalBtn" class="btn btn-success">
+            Salvar arquivo local
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="status" class="status"></div>
+
+    <div id="debugInfo" class="debug-info" style="display: none;">
+      <h3>Informações Coletadas:</h3>
+      <div id="debugContent"></div>
+    </div>
+
+    <div class="footer">
+      <small>Copyright © 2026 <a href="https://labafero.com">Labafero</a></small>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

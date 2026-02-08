@@ -1,0 +1,15 @@
+{
+  "name": "debug-tool",
+  "version": "0.1.0",
+  "description": "Extensao base para debug no Chrome",
+  "license": "ISC",
+  "author": "",
+  "type": "commonjs",
+  "main": "background.js",
+  "scripts": {
+    "clean": "rm -rf dist",
+    "build": "npm run clean && npm run build:zip",
+    "build:zip": "mkdir -p dist && VERSION=$(node -p \"require('./package.json').version\") && zip -r \"dist/debug-tool-$VERSION.zip\" . -x \"*.git*\" \"*.DS_Store\" \"README.md\" \"PRIVACY.md\" \"package.json\" \"package-lock.json\" \"dist/*\"",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  }
+}
