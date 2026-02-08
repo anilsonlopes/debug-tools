@@ -1,240 +1,143 @@
-# Debug Tool - Extensao Chrome
+# Debug Tool — Extensão para Chrome
 
-Extensao base para Chrome/Chromium que permite capturar screenshots e extrair dados de debug.
+Extensão base para Chrome/Chromium que ajuda a capturar screenshots e extrair dados de debug da página atual.
 
-## 📋 Funcionalidades
+---
 
-- ✅ Captura de screenshot da aba atual
-- ✅ Extracao de dados de debug da pagina (localStorage, cookies, performance, etc)
-- ✅ Download de relatorio completo em JSON
-- ✅ Interface amigavel e responsiva
+## ✅ O que ela faz
 
-## 🚀 Como Instalar
+- Captura de screenshot (parte visível ou página inteira)
+- Extração de dados de debug (URL, storage, cookies, performance, etc.)
+- Download local de relatório em JSON
+- Envio simulado para API (exemplo de integração)
 
-### Modo Desenvolvedor (para testes)
+---
 
-1. Abra o Chrome/Edge/Brave
-2. Vá para `chrome://extensions/` (ou `edge://extensions/`)
-3. Ative o **Modo do desenvolvedor** (toggle no canto superior direito)
-4. Clique em **Carregar sem compactação**
-5. Selecione a pasta da extensão
+## 🚀 Como usar
 
-### Para Distribuir aos Clientes
+1. Abra a extensão na barra do navegador  
+2. Escolha a opção de captura:
+   - **Print da parte visível**
+   - **Print da página inteira**
+3. Clique em **Extrair dados**  
+4. Após a extração, escolha:
+   - **Enviar para ASC (simulado)**
+   - **Salvar arquivo local**
 
-1. **Chrome Web Store**: Publique na loja oficial
-2. **Distribuição Privada**: Use políticas de grupo (Enterprise)
-3. **Arquivo CRX**: Empacote e distribua manualmente
+---
 
-## 📁 Estrutura de Arquivos
+## 📦 Instalação
+
+### ✅ Via Chrome Web Store (recomendado)
+
+1. Acesse a página da extensão na loja  
+2. Clique em **Adicionar ao Chrome**  
+3. Confirme a instalação  
+
+> *(Inserir o link da loja quando publicado)*
+
+---
+
+### 🛠️ Instalação manual (modo desenvolvedor)
+
+1. Abra `chrome://extensions/`  
+2. Ative **Modo do desenvolvedor**  
+3. Clique em **Carregar sem compactação**  
+4. Selecione a pasta deste projeto  
+
+---
+
+## 📁 Estrutura do projeto
 
 ```
-extensao/
-├── manifest.json          # Configuração da extensão
-├── popup.html            # Interface da popup
-├── popup.css             # Estilos
-├── popup.js              # Lógica da popup
-├── background.js         # Service worker
-├── icons/                # Icones da extensao
+extensao-chromium/
+├── manifest.json
+├── popup.html
+├── popup.css
+├── popup.js
+├── background.js
+├── icons/
 │   ├── icon16.png
 │   ├── icon48.png
 │   └── icon128.png
 └── README.md
 ```
 
-## ⚙️ Customizacao
+---
 
-### 1. Coletar Dados Especificos do seu App
+## ⚙️ Personalização rápida
+
+### Coletar dados específicos do seu app
 
 Edite a função `extractPageDebugInfo()` em `popup.js`:
 
 ```javascript
 customData: {
-  // Seus dados customizados aqui
-  userId: window.yourApp?.user?.id || null,
-  tenantId: window.yourApp?.tenant?.id || null,
-  appVersion: window.yourApp?.version || null,
-  features: window.yourApp?.enabledFeatures || [],
-  
-  // Exemplo: estado da aplicação
-  appState: window.Redux?.getState() || null,
-  
-  // Exemplo: configurações
-  config: window.appConfig || null
+  userId: window.app?.user?.id || null,
+  tenantId: window.app?.tenant?.id || null,
+  appVersion: window.app?.version || null
 }
 ```
 
-### 2. Adicionar Content Script (opcional)
+---
 
-Se precisar capturar erros de console em tempo real:
-
-**manifest.json:**
-```json
-"content_scripts": [
-  {
-    "matches": ["https://seuapp.com/*"],
-    "js": ["content.js"],
-    "run_at": "document_start"
-  }
-]
-```
-
-**content.js:**
-```javascript
-// Capturar erros do console
-window.consoleErrors = [];
-const originalError = console.error;
-console.error = function(...args) {
-  window.consoleErrors.push({
-    timestamp: new Date().toISOString(),
-    message: args.join(' ')
-  });
-  originalError.apply(console, args);
-};
-```
-
-### 3. Enviar Dados para seu Backend
-
-Adicione em `popup.js`:
+### Enviar dados para seu backend
 
 ```javascript
 async function sendToBackend(data) {
-  try {
-    const response = await fetch('https://api.seuapp.com/debug-report', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer TOKEN_DO_CLIENTE'
-      },
-      body: JSON.stringify(data)
-    });
-    
-    if (response.ok) {
-      showStatus('✓ Dados enviados com sucesso!', 'success');
-    }
-  } catch (error) {
-    console.error('Erro ao enviar:', error);
-  }
+  await fetch('https://api.seuapp.com/debug-report', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data)
+  });
 }
 ```
 
-### 4. Personalizar Visual
+---
 
-Edite `popup.css` para usar as cores da sua marca:
+## 🔐 Permissões
 
-```css
-.btn-primary {
-  background: #SUA_COR_PRIMARIA;
-}
+- `activeTab` — acesso temporário à aba ativa
+- `tabs` — necessário para captura de screenshot
+- `scripting` — usado para injetar a coleta de dados
 
-.btn-secondary {
-  background: #SUA_COR_SECUNDARIA;
-}
-```
+---
 
-## 🔒 Seguranca e Privacidade
+## 🧪 Desenvolvimento
 
-### Dados Coletados
+Após alterar arquivos:
 
-A extensão coleta:
-- URL da pagina
-- LocalStorage e SessionStorage
-- Cookies
-- User Agent
-- Dimensoes da tela
-- Performance metrics
-- Meta tags
+1. Vá para `chrome://extensions/`  
+2. Clique em **Recarregar**  
 
-### Boas Praticas
+### Debug rápido
 
-1. **Informe o usuario**: Deixe claro quais dados sao coletados
-2. **Nao colete dados sensiveis**: Evite passwords, tokens, dados pessoais
-3. **Criptografia**: Se enviar para backend, use HTTPS
-4. **LGPD/GDPR**: Adicione politica de privacidade
+- Popup: clique direito → **Inspecionar**
+- Service worker: `chrome://extensions/` → detalhes → **service worker**
+- Console da página: `F12`
 
-Veja a politica em [PRIVACY.md](PRIVACY.md).
+---
 
-## 🔐 Permissoes
-
-- `activeTab`: acesso temporario a aba ativa quando o usuario interage com a extensao
-- `tabs`: necessaria para consultar a aba ativa e capturar screenshot
-- `scripting`: injeta a funcao de coleta de dados na pagina ativa
-
-### Filtrar Dados Sensíveis
-
-```javascript
-// Exemplo: remover cookies sensíveis
-function sanitizeCookies(cookies) {
-  return cookies.replace(/session=[\w]+/g, 'session=REDACTED');
-}
-```
-
-## 📦 Empacotar para Distribuicao
-
-### Criar arquivo ZIP
+## 📦 Build (ZIP)
 
 ```bash
-zip -r extensao.zip . -x "*.git*" "*.DS_Store" "README.md"
+npm run build
 ```
 
-### Publicar na Chrome Web Store
+O ZIP é gerado em `dist/` com o número da versão do `package.json`.
 
-1. Criar conta de desenvolvedor (taxa unica de $5)
-2. Acessar https://chrome.google.com/webstore/devconsole
-3. Upload do ZIP
-4. Preencher detalhes (descricao, screenshots, categoria)
-5. Aguardar revisao (1-3 dias)
+---
 
-## ✅ Checklist para publicacao
+## ✅ Checklist para publicação
 
-- Atualizar icones reais em [icons/](icons/)
-- Validar permissao minima no manifest
-- Atualizar a descricao da Chrome Web Store
-- Preparar screenshots da interface
-- Publicar junto com a politica de privacidade
+- Ícones reais em `icons/`
+- Nome e descrição consistentes no `manifest.json`
+- Screenshots atualizados
+- Política de privacidade em `PRIVACY.md`
+- ZIP gerado via `npm run build`
 
-## 🛠️ Desenvolvimento
-
-### Testar Mudanças
-
-Após editar arquivos:
-1. Vá para `chrome://extensions/`
-2. Clique no botão de **reload** da extensão
-
-### Debug
-
-- Popup: Clique direito na popup → Inspecionar
-- Background: `chrome://extensions/` → Detalhes → Inspecionar visualizações → service worker
-- Console: `F12` na página
-
-## 📊 Exemplo de Dados Coletados
-
-```json
-{
-  "screenshot": "data:image/png;base64,...",
-  "debugInfo": {
-    "url": "https://app.seuapp.com/dashboard",
-    "title": "Dashboard - Seu App",
-    "timestamp": "2026-02-07T10:30:00.000Z",
-    "userAgent": "Mozilla/5.0...",
-    "viewport": {
-      "width": 1920,
-      "height": 1080
-    },
-    "customData": {
-      "userId": "12345",
-      "tenantId": "acme-corp"
-    }
-  },
-  "timestamp": "2026-02-07T10:30:00.000Z"
-}
-```
-
-## 🤝 Suporte
-
-Para dúvidas sobre a extensão, consulte:
-- [Chrome Extension Documentation](https://developer.chrome.com/docs/extensions/)
-- [Manifest V3 Migration](https://developer.chrome.com/docs/extensions/mv3/intro/)
+---
 
 ## 📝 Licença
 
-MIT License - personalize conforme necessário
+MIT
